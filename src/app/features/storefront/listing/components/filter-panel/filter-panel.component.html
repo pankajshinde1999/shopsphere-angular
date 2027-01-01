@@ -1,0 +1,54 @@
+<div class="head">
+  <h2>Filters</h2>
+  @if (hasFilters()) {
+    <button mat-button type="button" (click)="clearAll()">Clear all</button>
+  }
+</div>
+
+<section aria-labelledby="f-stock">
+  <h3 id="f-stock" class="visually-hidden">Availability</h3>
+  <mat-slide-toggle [checked]="!!query().inStock" (change)="setInStock($event.checked)">In stock only</mat-slide-toggle>
+</section>
+
+<section aria-labelledby="f-price">
+  <h3 id="f-price">Price</h3>
+  <mat-slider [min]="0" [max]="sliderMax" [step]="sliderStep" discrete [displayWith]="formatLabel" class="slider">
+    <input matSliderStartThumb aria-label="Minimum price" [value]="minR()" (valueChange)="minR.set($event); applyPrice()" />
+    <input matSliderEndThumb aria-label="Maximum price" [value]="maxR()" (valueChange)="maxR.set($event); applyPrice()" />
+  </mat-slider>
+  <div class="range-label">
+    ₹{{ minR() }} – {{ maxR() >= sliderMax ? 'any' : '₹' + maxR() }}
+  </div>
+  @if (facets()?.priceRanges?.length) {
+    <ul class="ranges">
+      @for (r of facets()!.priceRanges; track r.min) {
+        <li>
+          <button type="button" class="link" (click)="pickRange(r)">
+            {{ r.min | inr }}{{ r.max === null ? '+' : ' – ' + (r.max + 1 | inr) }}
+            <span class="count">({{ r.count }})</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section aria-labelledby="f-brand">
+  <h3 id="f-brand">Brand</h3>
+  @for (b of brands(); track b.name) {
+    <mat-checkbox [checked]="selectedBrands().has(b.name)" (change)="toggleBrand(b.name, $event.checked)">
+      {{ b.name }} <span class="count">({{ b.count }})</span>
+    </mat-checkbox>
+  } @empty {
+    <p class="none">No brands for these results</p>
+  }
+</section>
+
+<section aria-labelledby="f-rating">
+  <h3 id="f-rating">Customer rating</h3>
+  <mat-radio-group [value]="query().rating ?? null" (change)="setRating($event.value)" aria-labelledby="f-rating" class="radios">
+    <mat-radio-button [value]="4">4★ &amp; up</mat-radio-button>
+    <mat-radio-button [value]="3">3★ &amp; up</mat-radio-button>
+    <mat-radio-button [value]="null">Any</mat-radio-button>
+  </mat-radio-group>
+</section>

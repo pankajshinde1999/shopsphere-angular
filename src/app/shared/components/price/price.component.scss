@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.price {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.mrp {
+  text-decoration: line-through;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.85rem;
+}
+.off {
+  color: #2e7d32;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+:host(.large) .price {
+  font-size: 1.6rem;
+}
+:host(.large) .mrp,
+:host(.large) .off {
+  font-size: 1rem;
+}

@@ -1,0 +1,79 @@
+<app-page-header title="Orders" subtitle="Ship and deliver your items" />
+
+<div class="toolbar">
+  <mat-button-toggle-group [value]="status()" (change)="setStatus($event.value)" aria-label="Filter by item status" hideSingleSelectionIndicator>
+    @for (f of filters; track f.value) {
+      <mat-button-toggle [value]="f.value">{{ f.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <mat-form-field subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Order number</mat-label>
+    <input matInput [formControl]="search" placeholder="SS-000123" maxlength="20" />
+  </mat-form-field>
+</div>
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+@if (error()) {
+  <app-empty-state icon="cloud_off" message="We couldn't load orders">
+    <button mat-flat-button (click)="load()">Retry</button>
+  </app-empty-state>
+} @else if (!loading() && !orders().length) {
+  <app-empty-state icon="local_shipping" message="No orders here" hint="Orders appear once customers buy your products." />
+} @else {
+  <div class="list">
+    @for (o of orders(); track o.orderNo) {
+      <article class="order">
+        <header>
+          <div>
+            <h2>{{ o.orderNo }}</h2>
+            <span class="muted">{{ o.createdAt | date: 'medium' }} · {{ o.payment.method }} · {{ o.payment.status }}</span>
+          </div>
+          <div class="right">
+            <app-status-chip [status]="o.status" />
+            <strong>{{ o.vendorSubtotal | inr }}</strong>
+          </div>
+        </header>
+
+        <ul class="items">
+          @for (it of o.items; track it.sku) {
+            <li>
+              <img [ngSrc]="it.image || placeholder" width="56" height="56" alt="" appImgFallback />
+              <div class="info">
+                <span class="title">{{ it.title }}</span>
+                <span class="muted">{{ it.variantName || it.sku }} · Qty {{ it.qty }} · {{ it.lineTotal | inr }}</span>
+                @if (it.trackingRef) { <span class="muted">Tracking: {{ it.trackingRef }}</span> }
+              </div>
+              <app-status-chip [status]="it.status" />
+              <div class="actions">
+                @switch (it.nextStatus) {
+                  @case ('SHIPPED') {
+                    <button mat-flat-button (click)="ship(o, it)" [disabled]="isBusy(o, it)"><mat-icon>local_shipping</mat-icon> Ship</button>
+                  }
+                  @case ('DELIVERED') {
+                    <button mat-stroked-button (click)="deliver(o, it)" [disabled]="isBusy(o, it)"><mat-icon>done_all</mat-icon> Delivered</button>
+                  }
+                  @default {
+                    @if (it.status === 'PLACED') { <span class="muted">Waiting for payment</span> }
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+
+        <footer class="muted">
+          Ship to {{ o.shippingAddress.fullName }}, {{ o.shippingAddress.line1 }}, {{ o.shippingAddress.city }}
+          {{ o.shippingAddress.pincode }} · {{ o.shippingAddress.phone }}
+        </footer>
+      </article>
+    }
+  </div>
+  @if (meta(); as m) {
+    @if (m.total > m.limit) {
+      <mat-paginator [length]="m.total" [pageSize]="m.limit" [pageIndex]="m.page - 1" [hidePageSize]="true"
+                     (page)="onPage($event)" aria-label="Select page of orders" />
+    }
+  }
+}

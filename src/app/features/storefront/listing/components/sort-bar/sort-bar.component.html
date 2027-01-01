@@ -1,0 +1,21 @@
+<p class="total" aria-live="polite">
+  @if (!loading()) {
+    {{ total() }} {{ total() === 1 ? 'product' : 'products' }}
+  }
+</p>
+<div class="controls">
+  @if (showFilterButton()) {
+    <button mat-stroked-button type="button" (click)="openFilters.emit()"
+            [matBadge]="filterCount() || null" matBadgeSize="small" aria-label="Open filters">
+      <mat-icon>tune</mat-icon> Filters
+    </button>
+  }
+  <mat-form-field subscriptSizing="dynamic" class="sort">
+    <mat-label>Sort by</mat-label>
+    <mat-select [value]="sort()" (selectionChange)="sortChange.emit($event.value)">
+      @for (o of options(); track o.value) {
+        <mat-option [value]="o.value">{{ o.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>

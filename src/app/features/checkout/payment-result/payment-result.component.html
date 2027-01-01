@@ -1,0 +1,55 @@
+@if (loading() && !order()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (notFound()) {
+  <app-empty-state icon="receipt_long" message="Order not found">
+    <a mat-flat-button routerLink="/account/orders">My orders</a>
+  </app-empty-state>
+} @else if (order(); as o) {
+  <section class="card" [class]="view()" aria-live="polite">
+    @switch (view()) {
+      @case ('success') {
+        <mat-icon class="big">check_circle</mat-icon>
+        <h1>{{ o.payment.method === 'COD' ? 'Order placed!' : 'Payment successful!' }}</h1>
+        <p>Order <strong>{{ o.orderNo }}</strong> is confirmed.
+          @if (o.payment.method === 'COD') { Please keep {{ o.pricing.total | inr }} ready at delivery. }</p>
+      }
+      @case ('failed') {
+        <mat-icon class="big">error</mat-icon>
+        <h1>Payment failed</h1>
+        <p>Your order <strong>{{ o.orderNo }}</strong> is saved, but it is not paid yet. Unpaid orders are cancelled after 30 minutes.</p>
+      }
+      @case ('refunded') {
+        <mat-icon class="big">currency_exchange</mat-icon>
+        <h1>Payment refunded</h1>
+        <p>Order <strong>{{ o.orderNo }}</strong> had already been cancelled, so your payment of {{ o.pricing.total | inr }} was refunded.</p>
+      }
+      @case ('cancelled') {
+        <mat-icon class="big">cancel</mat-icon>
+        <h1>Order cancelled</h1>
+        <p>{{ o.cancelReason || 'This order was cancelled.' }}</p>
+      }
+      @default {
+        <mat-icon class="big">hourglass_top</mat-icon>
+        <h1>Waiting for payment</h1>
+        <p>We haven't received the payment for order <strong>{{ o.orderNo }}</strong> yet.</p>
+      }
+    }
+
+    <dl class="facts">
+      <div><dt>Total</dt><dd>{{ o.pricing.total | inr }}</dd></div>
+      <div><dt>Payment</dt><dd>{{ labels[o.payment.method] }}</dd></div>
+      <div><dt>Items</dt><dd>{{ o.items.length }}</dd></div>
+    </dl>
+
+    <div class="actions">
+      @if (o.canRetryPayment) {
+        <button mat-flat-button [disabled]="retrying()" (click)="retryPayment()">{{ retrying() ? 'Opening gateway…' : 'Retry payment' }}</button>
+      }
+      @if (view() === 'pending') {
+        <button mat-stroked-button (click)="load()">Refresh</button>
+      }
+      <a mat-stroked-button [routerLink]="['/account/orders', o.orderNo]">View order</a>
+      <a mat-button routerLink="/">Continue shopping</a>
+    </div>
+  </section>
+}

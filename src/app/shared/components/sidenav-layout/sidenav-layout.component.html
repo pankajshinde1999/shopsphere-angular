@@ -1,0 +1,36 @@
+<mat-toolbar class="toolbar">
+  <button mat-icon-button aria-label="Toggle navigation" (click)="opened.set(!opened())">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <mat-icon class="brand-icon" aria-hidden="true">{{ icon() }}</mat-icon>
+  <span class="title">{{ title() }}</span>
+  <span class="spacer"></span>
+  <a mat-button routerLink="/"><mat-icon>storefront</mat-icon> Storefront</a>
+  <button mat-icon-button [matMenuTriggerFor]="account" aria-label="Account menu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #account="matMenu">
+    <div class="menu-user">{{ userName() }}</div>
+    <button mat-menu-item (click)="logout.emit()"><mat-icon>logout</mat-icon> Sign out</button>
+  </mat-menu>
+</mat-toolbar>
+@if (loading()) {
+  <mat-progress-bar class="loading" mode="indeterminate" />
+}
+
+<mat-sidenav-container class="container">
+  <mat-sidenav [mode]="mode()" [opened]="opened()" (closedStart)="opened.set(false)" class="sidenav">
+    <mat-nav-list>
+      @for (item of items(); track item.route) {
+        <a mat-list-item [routerLink]="item.route" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: !!item.exact }" (click)="onNavigate()">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content class="content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

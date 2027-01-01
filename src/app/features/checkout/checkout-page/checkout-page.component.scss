@@ -1,0 +1,13 @@
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0 0 8px;
+}
+mat-stepper {
+  background: transparent;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}

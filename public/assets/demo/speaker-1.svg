@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400" role="img" aria-label="Bluetooth speaker">
+  <rect width="400" height="400" fill="#f8e9e6"/>
+  <rect x="70" y="130" width="260" height="150" rx="50" fill="#c8402f"/>
+  <circle cx="145" cy="205" r="46" fill="#7f2419"/><circle cx="145" cy="205" r="20" fill="#c8402f"/>
+  <circle cx="255" cy="205" r="46" fill="#7f2419"/><circle cx="255" cy="205" r="20" fill="#c8402f"/>
+</svg>

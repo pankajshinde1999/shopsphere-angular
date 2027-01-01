@@ -1,0 +1,42 @@
+@if (loading() && !quote()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  <button mat-stroked-button type="button" (click)="retry.emit()">Try again</button>
+} @else if (quote(); as q) {
+  <div class="layout">
+    <div>
+      <section class="block">
+        <header><h3>Deliver to</h3><button mat-button type="button" (click)="editAddress.emit()">Change</button></header>
+        @if (address(); as a) {
+          <p>{{ a.fullName }} · {{ a.phone }}<br />{{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}<br />{{ a.city }}, {{ a.state }} {{ a.pincode }}</p>
+        }
+      </section>
+      <section class="block">
+        <header><h3>Payment</h3><button mat-button type="button" (click)="editPayment.emit()">Change</button></header>
+        <p>{{ labels[method()] }}</p>
+      </section>
+      <section class="block">
+        <h3>Items</h3>
+        @for (l of q.items; track l.sku) {
+          <div class="line" [class.problem]="!!l.warning">
+            <img [ngSrc]="l.image || placeholder" width="56" height="56" [alt]="l.title" appImgFallback />
+            <div class="info">
+              <span>{{ l.title }}</span>
+              <small>@if (l.variantName) {{{ l.variantName }} · }Qty {{ l.qty }}</small>
+              @if (l.warning) { <small class="warn"><mat-icon>warning</mat-icon>{{ l.warning }}</small> }
+            </div>
+            <strong>{{ l.lineTotal | inr }}</strong>
+          </div>
+        }
+      </section>
+    </div>
+    <app-order-summary-card [pricing]="q.pricing" heading="Total to pay">
+      @if (q.coupon) { <p class="coupon"><mat-icon>sell</mat-icon> {{ q.coupon.code }} applied</p> }
+      <button mat-flat-button class="full-width" type="button" [disabled]="!canPlace()" (click)="place.emit()">
+        {{ placing() ? 'Placing order…' : method() === 'COD' ? 'Place order' : 'Place order & pay' }}
+      </button>
+      @if (!q.canPlace) { <p class="error">Some items changed — go back to your cart to fix them.</p> }
+    </app-order-summary-card>
+  </div>
+}

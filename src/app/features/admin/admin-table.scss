@@ -1,0 +1,72 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+mat-button-toggle-group {
+  flex-wrap: wrap;
+}
+.search {
+  width: 240px;
+}
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  vertical-align: middle;
+}
+.table th {
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+.actions {
+  white-space: nowrap;
+}
+.actions > * + * {
+  margin-left: 8px;
+}
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8rem;
+}
+.clamp {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.danger {
+  color: var(--mat-sys-error);
+}
+.link {
+  cursor: pointer;
+  color: var(--mat-sys-primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+}
+mat-paginator {
+  background: transparent;
+}

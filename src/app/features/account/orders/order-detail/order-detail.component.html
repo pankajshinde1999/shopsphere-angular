@@ -1,0 +1,100 @@
+<a mat-button routerLink="/account/orders" class="back"><mat-icon>arrow_back</mat-icon> All orders</a>
+
+@if (status() === 'not-found') {
+  <app-empty-state icon="receipt_long" message="Order not found" />
+} @else if (status() === 'error') {
+  <app-empty-state icon="cloud_off" message="We couldn't load this order">
+    <button mat-flat-button (click)="load()">Retry</button>
+  </app-empty-state>
+} @else if (loading() && !order()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (order(); as o) {
+  <header class="head">
+    <div>
+      <h2>Order {{ o.orderNo }}</h2>
+      <span class="muted">Placed {{ o.createdAt | date: 'medium' }}</span>
+    </div>
+    <app-status-chip [status]="o.status" />
+    <span class="spacer"></span>
+    @if (o.canRetryPayment) {
+      <button mat-flat-button [disabled]="busy()" (click)="retryPayment()">Pay now</button>
+    }
+    @if (o.canCancel) {
+      <button mat-stroked-button class="danger" [disabled]="busy()" (click)="cancel()">Cancel order</button>
+    }
+  </header>
+
+  @if (o.status === 'CANCELLED' && o.cancelReason) {
+    <p class="notice" role="status"><mat-icon>info</mat-icon> {{ o.cancelReason }}</p>
+  }
+  @if (o.canRetryPayment) {
+    <p class="notice warn" role="status"><mat-icon>schedule</mat-icon> Payment pending — unpaid orders are cancelled 30 minutes after they are placed.</p>
+  }
+
+  <div class="layout">
+    <div>
+      <section class="block" aria-labelledby="items-h">
+        <h3 id="items-h">Items</h3>
+        @for (i of o.items; track i.sku) {
+          <div class="item">
+            <img [ngSrc]="i.image || placeholder" width="64" height="64" [alt]="i.title" appImgFallback />
+            <div class="info">
+              <span class="title">{{ i.title }}</span>
+              <small>@if (i.variantName) {{{ i.variantName }} · }Qty {{ i.qty }} × {{ i.price | inr }}</small>
+              @if (i.trackingRef) { <small>Tracking: {{ i.trackingRef }}</small> }
+              @if (i.status === 'DELIVERED' && i.slug) {
+                @let mine = myReviews()[i.productId];
+                <button mat-button type="button" class="review-btn" (click)="review(i)">
+                  <mat-icon>{{ mine ? 'rate_review' : 'star_outline' }}</mat-icon>
+                  {{ mine ? 'Edit your review (' + mine.rating + '★)' : 'Write a review' }}
+                </button>
+              }
+            </div>
+            <div class="right">
+              <app-status-chip [status]="i.status" />
+              <strong>{{ i.lineTotal | inr }}</strong>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="block" aria-labelledby="tl-h">
+        <h3 id="tl-h">Timeline</h3>
+        <ol class="timeline">
+          @for (h of timeline(); track $index) {
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <app-status-chip [status]="h.status" />
+                <span class="muted">{{ h.at | date: 'medium' }}</span>
+                @if (h.note) { <div class="note">{{ h.note }}</div> }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <aside class="side">
+      <app-order-summary-card [pricing]="o.pricing" [itemCount]="itemCount()" heading="Payment summary">
+        @if (o.coupon) { <p class="muted">Coupon {{ o.coupon.code }}</p> }
+      </app-order-summary-card>
+      <section class="block card">
+        <h3>Payment</h3>
+        <p>{{ labels[o.payment.method] }}</p>
+        <app-status-chip [status]="o.payment.status" />
+        @if (o.payment.paidAt) { <p class="muted">Paid {{ o.payment.paidAt | date: 'medium' }}</p> }
+        @if (o.payment.transactionId) { <p class="muted small">Txn {{ o.payment.transactionId }}</p> }
+      </section>
+      <section class="block card">
+        <h3>Delivery address</h3>
+        <p>
+          {{ o.shippingAddress.fullName }}<br />
+          {{ o.shippingAddress.line1 }}@if (o.shippingAddress.line2) {, {{ o.shippingAddress.line2 }}}<br />
+          {{ o.shippingAddress.city }}, {{ o.shippingAddress.state }} {{ o.shippingAddress.pincode }}<br />
+          Phone {{ o.shippingAddress.phone }}
+        </p>
+      </section>
+    </aside>
+  </div>
+}

@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.main {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container);
+}
+.main img {
+  object-fit: contain;
+}
+.thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.thumb {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--mat-sys-surface-container);
+  flex: none;
+}
+.thumb.active {
+  border-color: var(--mat-sys-primary);
+}
+.thumb img {
+  display: block;
+  object-fit: cover;
+}

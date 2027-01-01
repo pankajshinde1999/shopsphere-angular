@@ -1,0 +1,21 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  padding-top: 8px !important;
+}
+.span2 {
+  grid-column: span 2;
+}
+@media (max-width: 599.98px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .span2 {
+    grid-column: auto;
+  }
+}
+.error {
+  color: var(--mat-sys-error);
+  margin: 0;
+}

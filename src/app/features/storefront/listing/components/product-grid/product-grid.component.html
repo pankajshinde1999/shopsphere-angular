@@ -1,0 +1,15 @@
+<div class="grid" [attr.aria-busy]="loading()">
+  @if (loading() && !items().length) {
+    @for (s of skeletons(); track s) {
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="img skeleton"></div>
+        <div class="line skeleton"></div>
+        <div class="line short skeleton"></div>
+      </div>
+    }
+  } @else {
+    @for (p of items(); track p.id; let i = $index) {
+      <app-product-card [product]="p" [priority]="i < 4" [class.stale]="loading()" (hovered)="hovered.emit($event)" />
+    }
+  }
+</div>

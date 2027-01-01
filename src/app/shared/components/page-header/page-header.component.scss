@@ -1,0 +1,20 @@
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+p {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}

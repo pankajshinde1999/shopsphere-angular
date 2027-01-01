@@ -1,0 +1,30 @@
+<div class="head">
+  <h2>Saved addresses <span class="muted">({{ addresses().length }}/{{ max }})</span></h2>
+  <button mat-flat-button [disabled]="addresses().length >= max" (click)="edit()"><mat-icon>add</mat-icon> Add address</button>
+</div>
+
+@if (loading() && !addresses().length) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <div class="grid">
+    @for (a of addresses(); track a.id) {
+      <article class="card" [class.default]="a.isDefault">
+        <header>
+          <strong>{{ a.fullName }}</strong>
+          @if (a.label) { <span class="tag">{{ a.label }}</span> }
+          @if (a.isDefault) { <span class="tag primary">Default</span> }
+        </header>
+        <p>{{ a.line1 }}@if (a.line2) {<br />{{ a.line2 }}}<br />{{ a.city }}, {{ a.state }} {{ a.pincode }}<br />Phone {{ a.phone }}</p>
+        <footer>
+          <button mat-button [disabled]="busyId() === a.id" (click)="edit(a)">Edit</button>
+          @if (!a.isDefault) {
+            <button mat-button [disabled]="busyId() === a.id" (click)="makeDefault(a)">Make default</button>
+          }
+          <button mat-button class="danger" [disabled]="busyId() === a.id" (click)="remove(a)">Delete</button>
+        </footer>
+      </article>
+    } @empty {
+      <app-empty-state icon="home_pin" message="No saved addresses" hint="Add one now to check out faster." />
+    }
+  </div>
+}

@@ -1,0 +1,11 @@
+<span class="stars" role="img" [attr.aria-label]="label()">
+  @for (s of stars(); track $index) {
+    <mat-icon aria-hidden="true" [class.empty]="s === 'star_outline'">{{ s }}</mat-icon>
+  }
+</span>
+@if (showValue() && value() > 0) {
+  <span class="value">{{ value() | number: '1.1-1' }}</span>
+}
+@if (count() !== null) {
+  <span class="count">({{ count() }})</span>
+}

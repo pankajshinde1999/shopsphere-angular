@@ -1,0 +1,58 @@
+<div class="cols">
+  <section class="card" aria-labelledby="p-h">
+    <h2 id="p-h">Personal details</h2>
+    @if (profile(); as p) {
+      <p class="muted">{{ p.email }} · member since {{ p.createdAt | date: 'MMM y' }}</p>
+    }
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+      <mat-form-field class="full-width">
+        <mat-label>Full name</mat-label>
+        <input matInput formControlName="fullName" autocomplete="name" />
+        @if (profileForm.controls.fullName.invalid) { <mat-error>2–100 characters</mat-error> }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Mobile number</mat-label>
+        <span matTextPrefix>+91&nbsp;</span>
+        <input matInput formControlName="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" />
+        @if (profileForm.controls.phone.hasError('server')) { <mat-error>{{ profileForm.controls.phone.getError('server') }}</mat-error> }
+        @else if (profileForm.controls.phone.invalid) { <mat-error>Enter a valid 10-digit mobile number</mat-error> }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="savingProfile() || profileForm.pristine">
+        {{ savingProfile() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="pw-h">
+    <h2 id="pw-h">Change password</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+      <mat-form-field class="full-width">
+        <mat-label>Current password</mat-label>
+        <input matInput [type]="hidePw() ? 'password' : 'text'" formControlName="currentPassword" autocomplete="current-password" />
+        <button mat-icon-button matSuffix type="button" (click)="hidePw.set(!hidePw())" [attr.aria-label]="hidePw() ? 'Show passwords' : 'Hide passwords'">
+          <mat-icon>{{ hidePw() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        @if (passwordForm.controls.currentPassword.invalid) { <mat-error>Enter your current password</mat-error> }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>New password</mat-label>
+        <input matInput [type]="hidePw() ? 'password' : 'text'" formControlName="newPassword" autocomplete="new-password" />
+        @if (passwordForm.controls.newPassword.hasError('passwordStrength')) {
+          <mat-error>Needs {{ passwordForm.controls.newPassword.getError('passwordStrength').missing.join(', ') }}</mat-error>
+        } @else if (passwordForm.controls.newPassword.hasError('server')) {
+          <mat-error>{{ passwordForm.controls.newPassword.getError('server') }}</mat-error>
+        } @else if (passwordForm.controls.newPassword.invalid) { <mat-error>Enter a new password</mat-error> }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>Confirm new password</mat-label>
+        <input matInput [type]="hidePw() ? 'password' : 'text'" formControlName="confirmPassword" autocomplete="new-password" />
+        @if (passwordForm.controls.confirmPassword.invalid) { <mat-error>Confirm the new password</mat-error> }
+      </mat-form-field>
+      @if (passwordForm.hasError('mismatch') && passwordForm.controls.confirmPassword.touched) {
+        <p class="error" role="alert">Passwords do not match</p>
+      }
+      @if (passwordError()) { <p class="error" role="alert">{{ passwordError() }}</p> }
+      <button mat-flat-button type="submit" [disabled]="savingPassword()">{{ savingPassword() ? 'Updating…' : 'Update password' }}</button>
+    </form>
+  </section>
+</div>

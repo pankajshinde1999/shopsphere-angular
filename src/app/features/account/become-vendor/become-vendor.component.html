@@ -1,0 +1,48 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (auth.isVendor()) {
+  <section class="card">
+    <mat-icon class="big ok">storefront</mat-icon>
+    <h2>You are a seller</h2>
+    <p>Manage your products and orders in the Seller Centre.</p>
+    <a mat-flat-button routerLink="/seller">Open Seller Centre</a>
+  </section>
+} @else if (application(); as a) {
+  <section class="card">
+    <mat-icon class="big">{{ a.status === 'APPROVED' ? 'verified' : a.status === 'SUSPENDED' ? 'block' : 'hourglass_top' }}</mat-icon>
+    <h2>{{ a.storeName }}</h2>
+    <app-status-chip [status]="a.status" />
+    <p class="muted">Applied {{ a.createdAt | date: 'mediumDate' }} · GSTIN {{ a.gstin }}</p>
+    @switch (a.status) {
+      @case ('PENDING') { <p>Your application is waiting for an admin to review it.</p> }
+      @case ('APPROVED') { <p>You're approved! <strong>Sign out and sign in again</strong> to open the Seller Centre.</p>
+        <button mat-flat-button (click)="auth.logout()">Sign out</button> }
+      @case ('SUSPENDED') { <p>This store is suspended. @if (a.statusReason) { Reason: {{ a.statusReason }} }</p> }
+    }
+  </section>
+} @else {
+  <section class="card form-card">
+    <h2>Sell on ShopSphere</h2>
+    <p class="muted">Tell us about your store. An admin reviews every application before you can list products.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="full-width">
+        <mat-label>Store name</mat-label>
+        <input matInput formControlName="storeName" maxlength="100" />
+        @if (form.controls.storeName.invalid) { <mat-error>2–100 characters</mat-error> }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>GSTIN</mat-label>
+        <input matInput formControlName="gstin" maxlength="15" class="upper" placeholder="29ABCDE1234F1Z5" />
+        <mat-hint>15-character GST number</mat-hint>
+        @if (form.controls.gstin.hasError('server')) { <mat-error>{{ form.controls.gstin.getError('server') }}</mat-error> }
+        @else if (form.controls.gstin.invalid) { <mat-error>Enter a valid GSTIN</mat-error> }
+      </mat-form-field>
+      <mat-form-field class="full-width">
+        <mat-label>About your store (optional)</mat-label>
+        <textarea matInput formControlName="description" rows="4" maxlength="2000"></textarea>
+      </mat-form-field>
+      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+      <button mat-flat-button type="submit" [disabled]="submitting()">{{ submitting() ? 'Submitting…' : 'Submit application' }}</button>
+    </form>
+  </section>
+}

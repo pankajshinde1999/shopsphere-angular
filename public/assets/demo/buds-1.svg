@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400" role="img" aria-label="Wireless earbuds">
+  <rect width="400" height="400" fill="#e6f2ef"/>
+  <g fill="#fff" stroke="#9fb5af" stroke-width="4">
+    <path d="M110 120a38 38 0 1 1 55 34v66a14 14 0 0 1-28 0v-66a38 38 0 0 1-27-34z"/>
+    <path d="M290 120a38 38 0 1 0-55 34v66a14 14 0 0 0 28 0v-66a38 38 0 0 0 27-34z"/>
+    <rect x="110" y="255" width="180" height="85" rx="36"/>
+    <path d="M110 288h180"/>
+  </g>
+  <circle cx="200" cy="308" r="5" fill="#3fa58a"/>
+</svg>

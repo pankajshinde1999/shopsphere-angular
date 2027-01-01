@@ -1,0 +1,35 @@
+<section class="card">
+  <a class="logo" routerLink="/"><mat-icon aria-hidden="true">public</mat-icon>ShopSphere</a>
+  <h1>Welcome back</h1>
+  <p class="sub">Sign in to continue shopping or manage your store.</p>
+
+  @if (error(); as msg) {
+    <div class="error-banner" role="alert"><mat-icon>error</mat-icon>{{ msg }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" type="email" autocomplete="email" />
+      @if (form.controls.email.hasError('required')) { <mat-error>Email is required</mat-error> }
+      @if (form.controls.email.hasError('email')) { <mat-error>Enter a valid email</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Password</mat-label>
+      <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'"
+             autocomplete="current-password" />
+      <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
+              [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'">
+        <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+      @if (form.controls.password.hasError('required')) { <mat-error>Password is required</mat-error> }
+    </mat-form-field>
+
+    <button mat-flat-button class="submit" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p class="switch">New to ShopSphere? <a routerLink="/register">Create an account</a></p>
+</section>

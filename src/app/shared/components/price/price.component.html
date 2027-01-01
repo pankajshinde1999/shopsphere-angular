@@ -1,0 +1,5 @@
+<span class="price">{{ paise() | inr }}</span>
+@if (discountPct() > 0) {
+  <span class="mrp"><span class="visually-hidden">MRP </span>{{ mrp() | inr }}</span>
+  <span class="off">{{ discountPct() }}% off</span>
+}

@@ -1,0 +1,41 @@
+<mat-chip-listbox aria-label="Filter orders by status" [hideSingleSelectionIndicator]="true" class="filters">
+  @for (f of filters; track f.label) {
+    <mat-chip-option [selected]="status() === f.value" (click)="setStatus(f.value)">{{ f.label }}</mat-chip-option>
+  }
+</mat-chip-listbox>
+
+@if (error()) {
+  <app-empty-state icon="cloud_off" message="We couldn't load your orders">
+    <button mat-flat-button (click)="load()">Retry</button>
+  </app-empty-state>
+} @else if (!loading() && !items().length) {
+  <app-empty-state icon="receipt_long" [message]="status() ? 'No orders with this status' : 'You have no orders yet'">
+    <a mat-flat-button routerLink="/">Start shopping</a>
+  </app-empty-state>
+} @else {
+  <ul class="list" [class.stale]="loading()" [attr.aria-busy]="loading()">
+    @for (o of items(); track o.id) {
+      <li>
+        <a class="row" [routerLink]="[o.orderNo]">
+          <img [ngSrc]="o.firstItem?.image || placeholder" width="64" height="64" alt="" appImgFallback />
+          <div class="main">
+            <strong>{{ o.orderNo }}</strong>
+            <span class="muted">{{ o.createdAt | date: 'medium' }} · {{ o.itemCount }} {{ o.itemCount === 1 ? 'item' : 'items' }}</span>
+            @if (o.firstItem) { <span class="title">{{ o.firstItem.title }}</span> }
+          </div>
+          <div class="side">
+            <app-status-chip [status]="o.status" />
+            <strong>{{ o.total | inr }}</strong>
+          </div>
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      </li>
+    }
+  </ul>
+  @if (meta(); as m) {
+    @if (m.total > m.limit) {
+      <mat-paginator [length]="m.total" [pageSize]="m.limit" [pageIndex]="m.page - 1" [pageSizeOptions]="[10, 20, 50]"
+                     (page)="onPage($event)" aria-label="Select page of orders" />
+    }
+  }
+}

@@ -1,0 +1,104 @@
+<header class="header">
+  <mat-toolbar class="toolbar">
+    <a class="logo" routerLink="/" aria-label="ShopSphere home">
+      <mat-icon aria-hidden="true">public</mat-icon><span>ShopSphere</span>
+    </a>
+
+    <button mat-button class="cat-btn" [matMenuTriggerFor]="catMenu" aria-label="Browse categories">
+      <mat-icon>category</mat-icon>
+      @if (!layout.isHandset()) { <span>Categories</span> }
+    </button>
+
+    <form class="search" role="search" (submit)="$event.preventDefault(); search()">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" [formControl]="searchCtrl" placeholder="Search products, brands…"
+             aria-label="Search products" maxlength="100" [matAutocomplete]="suggest" />
+    </form>
+    <mat-autocomplete #suggest="matAutocomplete" (optionSelected)="openSuggestion($event)">
+      @for (s of suggestions(); track s.slug) {
+        <mat-option [value]="s.title"><mat-icon>search</mat-icon>{{ s.title }}</mat-option>
+      }
+    </mat-autocomplete>
+
+    @if (cart.canShop()) {
+      <a mat-icon-button routerLink="/cart" [attr.aria-label]="'Cart, ' + cart.count() + ' items'">
+        <mat-icon [matBadge]="cart.count() || null" matBadgeSize="small" matBadgeColor="accent" aria-hidden="false">shopping_cart</mat-icon>
+      </a>
+    }
+
+    @if (auth.isAuthenticated()) {
+      <button mat-button [matMenuTriggerFor]="accountMenu" aria-label="Account menu">
+        <mat-icon>account_circle</mat-icon>
+        @if (!layout.isHandset()) { <span>{{ auth.firstName() }}</span> }
+      </button>
+    } @else {
+      <a mat-button routerLink="/login">Sign in</a>
+      @if (!layout.isHandset()) {
+        <a mat-flat-button routerLink="/register">Register</a>
+      }
+    }
+  </mat-toolbar>
+  @if (loading.isLoading()) {
+    <mat-progress-bar class="loading" mode="indeterminate" />
+  }
+
+  @if (!layout.isCompact() && categories.tree().length) {
+    <nav class="cat-bar" aria-label="Top categories">
+      @for (c of categories.tree(); track c.id) {
+        <a [routerLink]="['/c', c.slug]">{{ c.name }}</a>
+      }
+    </nav>
+  }
+</header>
+
+<!-- Category mega-menu (nested from /categories/tree) -->
+<mat-menu #catMenu="matMenu">
+  @for (c of categories.tree(); track c.id) {
+    @if (c.children.length) {
+      <button mat-menu-item [matMenuTriggerFor]="sub">{{ c.name }}</button>
+      <mat-menu #sub="matMenu">
+        <a mat-menu-item [routerLink]="['/c', c.slug]"><strong>All {{ c.name }}</strong></a>
+        <mat-divider />
+        @for (child of c.children; track child.id) {
+          <a mat-menu-item [routerLink]="['/c', child.slug]">{{ child.name }} ({{ child.productCount }})</a>
+        }
+      </mat-menu>
+    } @else {
+      <a mat-menu-item [routerLink]="['/c', c.slug]">{{ c.name }}</a>
+    }
+  } @empty {
+    <span mat-menu-item disabled>{{ categories.loading() ? 'Loading…' : 'No categories' }}</span>
+  }
+</mat-menu>
+
+<mat-menu #accountMenu="matMenu">
+  <div class="menu-user">
+    <strong>{{ auth.user()?.fullName }}</strong>
+    <small>{{ auth.user()?.email }}</small>
+  </div>
+  <mat-divider />
+  <a mat-menu-item routerLink="/account/orders"><mat-icon>receipt_long</mat-icon>My orders</a>
+  <a mat-menu-item routerLink="/account/addresses"><mat-icon>home_pin</mat-icon>Addresses</a>
+  <a mat-menu-item routerLink="/account/profile"><mat-icon>person</mat-icon>Profile</a>
+  @if (!auth.isVendor() && !auth.isAdmin()) {
+    <a mat-menu-item routerLink="/account/become-vendor"><mat-icon>add_business</mat-icon>Become a vendor</a>
+  }
+  <a mat-menu-item *appHasRole="['VENDOR']" routerLink="/seller"><mat-icon>storefront</mat-icon>Seller Centre</a>
+  <a mat-menu-item *appHasRole="['ADMIN']" routerLink="/admin"><mat-icon>admin_panel_settings</mat-icon>Admin Console</a>
+  <mat-divider />
+  <button mat-menu-item (click)="auth.logout()"><mat-icon>logout</mat-icon>Sign out</button>
+</mat-menu>
+
+<main class="main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>© {{ year }} ShopSphere — portfolio demo marketplace</span>
+    <nav aria-label="Footer">
+      <a routerLink="/">Home</a>
+      <a routerLink="/account/become-vendor">Sell on ShopSphere</a>
+    </nav>
+  </div>
+</footer>

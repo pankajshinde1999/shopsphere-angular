@@ -1,0 +1,33 @@
+<h1>Checkout</h1>
+
+@if (store.emptyCart()) {
+  <app-empty-state icon="shopping_cart" message="Your cart is empty" hint="Add something to your cart before checking out.">
+    <a mat-flat-button routerLink="/">Continue shopping</a>
+  </app-empty-state>
+} @else {
+  <mat-stepper linear [orientation]="orientation()" (selectionChange)="onStep($event)">
+    <mat-step [completed]="!!store.address()" label="Address">
+      <app-address-step [addresses]="store.addresses()" [selectedId]="store.addressId()" [loading]="store.addressesLoading()"
+                        (select)="store.addressId.set($event)" (add)="addAddress()" />
+      <div class="actions">
+        <a mat-button routerLink="/cart">Back to cart</a>
+        <button mat-flat-button matStepperNext [disabled]="!store.address()">Continue</button>
+      </div>
+    </mat-step>
+
+    <mat-step [completed]="true" label="Payment">
+      <app-payment-step [method]="store.paymentMethod()" (methodChange)="store.paymentMethod.set($event)" />
+      <div class="actions">
+        <button mat-button matStepperPrevious>Back</button>
+        <button mat-flat-button matStepperNext>Review order</button>
+      </div>
+    </mat-step>
+
+    <mat-step label="Review">
+      <app-review-step [quote]="store.quote()" [loading]="store.quoteLoading()" [error]="store.quoteError()"
+                       [address]="store.address()" [method]="store.paymentMethod()" [placing]="store.placing()"
+                       [canPlace]="store.canPlace()" (place)="store.placeOrder()" (retry)="store.loadQuote()"
+                       (editAddress)="goTo(0)" (editPayment)="goTo(1)" />
+    </mat-step>
+  </mat-stepper>
+}

@@ -1,0 +1,22 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.stars {
+  display: inline-flex;
+  color: #f9a825;
+}
+mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+mat-icon.empty {
+  color: var(--mat-sys-outline-variant);
+}
+.count,
+.value {
+  color: var(--mat-sys-on-surface-variant);
+}

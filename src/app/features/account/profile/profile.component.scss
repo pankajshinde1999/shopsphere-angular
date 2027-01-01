@@ -1,0 +1,25 @@
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+h2 {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-large);
+}
+.muted {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+}
+.error {
+  margin: 0 0 12px;
+  color: var(--mat-sys-error);
+}

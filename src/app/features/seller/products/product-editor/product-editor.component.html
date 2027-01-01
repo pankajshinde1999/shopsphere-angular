@@ -1,0 +1,164 @@
+@let p = product();
+@let _rev = formRev();
+<app-page-header [title]="isNew() ? 'New product' : (p?.title ?? 'Edit product')"
+                 [subtitle]="isNew() ? 'Save a draft first, then add images and publish' : 'Changes are saved as a new version'">
+  <a mat-button routerLink="/seller/products"><mat-icon>arrow_back</mat-icon> Products</a>
+  @if (p) {
+    <app-status-chip [status]="p.status" />
+    @if (p.status === 'ACTIVE') {
+      <a mat-button [routerLink]="['/p', p.slug]" target="_blank"><mat-icon>open_in_new</mat-icon> View</a>
+      <button mat-stroked-button type="button" (click)="setStatus('INACTIVE')" [disabled]="saving()">Unpublish</button>
+    } @else {
+      <button mat-stroked-button type="button" (click)="setStatus('ACTIVE')" [disabled]="saving()"
+              matTooltip="Needs at least one image and a variant in stock">Publish</button>
+    }
+  }
+  <button mat-flat-button type="submit" form="product-form" [disabled]="saving() || loading()">
+    {{ saving() ? 'Saving…' : isNew() ? 'Save draft' : 'Save' }}
+  </button>
+</app-page-header>
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+@if (loadError()) {
+  <p class="banner error" role="alert">
+    <mat-icon>error</mat-icon> This product could not be loaded.
+    <button mat-button type="button" (click)="reload()">Retry</button>
+  </p>
+} @else {
+  @if (conflict()) {
+    <p class="banner warn" role="alert">
+      <mat-icon>sync_problem</mat-icon> This product was changed elsewhere since you opened it.
+      <button mat-button type="button" (click)="reload()">Reload latest</button>
+    </p>
+  }
+
+  <form id="product-form" [formGroup]="form" (ngSubmit)="save()" class="layout" [attr.data-rev]="_rev" novalidate>
+    <section class="card">
+      <h2>Details</h2>
+      <mat-form-field>
+        <mat-label>Title</mat-label>
+        <input matInput formControlName="title" maxlength="200" required />
+        @if (form.controls.title.hasError('required')) { <mat-error>Title is required</mat-error> }
+        @else if (form.controls.title.hasError('minlength')) { <mat-error>At least 3 characters</mat-error> }
+        @if (form.controls.title.hasError('server')) { <mat-error>{{ form.controls.title.getError('server') }}</mat-error> }
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Category</mat-label>
+          <mat-select formControlName="categoryId" required>
+            @for (c of categories(); track c.id) {
+              <mat-option [value]="c.id"><span [style.padding-left.px]="c.depth * 16">{{ c.label }}</span></mat-option>
+            }
+          </mat-select>
+          @if (form.controls.categoryId.hasError('required')) { <mat-error>Choose a category</mat-error> }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Brand</mat-label>
+          <input matInput formControlName="brand" maxlength="60" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field>
+        <mat-label>Tags</mat-label>
+        <mat-chip-grid #chips aria-label="Tags">
+          @for (t of form.controls.tags.value; track t) {
+            <mat-chip-row (removed)="removeTag(t)">{{ t }}
+              <button matChipRemove [attr.aria-label]="'Remove ' + t"><mat-icon>cancel</mat-icon></button>
+            </mat-chip-row>
+          }
+          <input placeholder="Add tag…" [matChipInputFor]="chips" [matChipInputSeparatorKeyCodes]="separators"
+                 (matChipInputTokenEnd)="addTag($event)" />
+        </mat-chip-grid>
+        <mat-hint>Press Enter or comma · up to 15</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="6" maxlength="5000"></textarea>
+        <mat-hint align="end">{{ descLength() }} / 5000</mat-hint>
+      </mat-form-field>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>Variants</h2>
+        <button mat-button type="button" (click)="addVariant()" [disabled]="variants.length >= 50"><mat-icon>add</mat-icon> Add variant</button>
+      </header>
+      @if (variants.hasError('duplicateSku')) { <p class="field-error" role="alert">Each SKU must be unique.</p> }
+      <div formArrayName="variants" class="variants">
+        @for (v of variants.controls; track v; let i = $index) {
+          <fieldset [formGroupName]="i" class="variant">
+            <legend>Variant {{ i + 1 }}</legend>
+            <mat-form-field>
+              <mat-label>SKU</mat-label>
+              <input matInput formControlName="sku" maxlength="40" required />
+              @if (v.controls.sku.hasError('pattern')) { <mat-error>3–40 letters, digits or -</mat-error> }
+              @else if (v.controls.sku.hasError('required')) { <mat-error>Required</mat-error> }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Name</mat-label>
+              <input matInput formControlName="name" maxlength="60" placeholder="e.g. 128 GB · Black" />
+            </mat-form-field>
+            <mat-form-field class="attrs">
+              <mat-label>Attributes</mat-label>
+              <input matInput formControlName="attributes" placeholder="Color: Black, Storage: 128 GB" />
+              @if (v.controls.attributes.hasError('pattern')) { <mat-error>Use “Name: value” pairs separated by commas</mat-error> }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Price (₹)</mat-label>
+              <input matInput type="number" formControlName="price" min="0" step="0.01" required />
+              @if (v.hasError('priceAboveMrp')) { <mat-hint class="hint-error">Price cannot exceed MRP</mat-hint> }
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>MRP (₹)</mat-label>
+              <input matInput type="number" formControlName="mrp" min="0" step="0.01" required />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Stock</mat-label>
+              <input matInput type="number" formControlName="stock" min="0" step="1" required />
+            </mat-form-field>
+            <button mat-icon-button type="button" class="remove" (click)="removeVariant(i)" [disabled]="variants.length <= 1"
+                    [attr.aria-label]="'Remove variant ' + (i + 1)"><mat-icon>delete</mat-icon></button>
+          </fieldset>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card-head">
+        <h2>Images <small>{{ images().length }} / {{ maxImages }}</small></h2>
+      </header>
+      @if (isNew()) {
+        <p class="muted">Save the draft to start adding images.</p>
+      } @else {
+        <div class="images" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="dropImage($event)">
+          @for (url of images(); track url; let i = $index) {
+            <figure cdkDrag class="thumb">
+              <img [ngSrc]="url" width="120" height="120" [alt]="'Image ' + (i + 1)" />
+              @if (i === 0) { <span class="cover">Cover</span> }
+              <button mat-icon-button type="button" (click)="removeImage(url)" [attr.aria-label]="'Remove image ' + (i + 1)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </figure>
+          }
+        </div>
+        @if (imagesDirty()) { <p class="muted">Image changes are applied when you save.</p> }
+
+        @if (images().length < maxImages) {
+          <label class="drop" [class.over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+            <mat-icon>cloud_upload</mat-icon>
+            <span>Drop images here or <u>browse</u></span>
+            <small>JPEG, PNG or WebP · up to 2 MB each</small>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden"
+                   (change)="onFiles($any($event.target).files); $any($event.target).value = ''" [disabled]="upload() !== null" />
+          </label>
+        }
+        @if (upload() !== null) {
+          <mat-progress-bar mode="determinate" [value]="upload()" aria-label="Upload progress" />
+        }
+      }
+    </section>
+  </form>
+}

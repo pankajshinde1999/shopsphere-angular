@@ -1,0 +1,51 @@
+@if (summary(); as s) {
+  <div class="summary">
+    <div class="score">
+      <span class="avg">{{ s.avg | number: '1.1-1' }}</span>
+      <app-rating-stars [value]="s.avg" [showValue]="false" />
+      <span class="based">{{ s.count }} {{ s.count === 1 ? 'review' : 'reviews' }}</span>
+    </div>
+    <ul class="histogram" aria-label="Rating distribution">
+      @for (h of s.histogram; track h.stars) {
+        <li>
+          <span class="stars">{{ h.stars }}★</span>
+          <span class="bar" role="img" [attr.aria-label]="h.count + ' reviews with ' + h.stars + ' stars'">
+            <span class="fill" [style.width.%]="(h.count / maxBar()) * 100"></span>
+          </span>
+          <span class="n">{{ h.count }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+@if (loading() && !items().length) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <app-empty-state icon="cloud_off" message="Couldn't load reviews">
+    <button mat-stroked-button (click)="load(1)">Retry</button>
+  </app-empty-state>
+} @else {
+  @for (r of items(); track r.id) {
+    <article class="review">
+      <header>
+        <app-rating-stars [value]="r.rating" [showValue]="false" />
+        @if (r.title) { <strong>{{ r.title }}</strong> }
+      </header>
+      @if (r.comment) { <p>{{ r.comment }}</p> }
+      <footer>
+        {{ r.author }} · {{ r.createdAt | date: 'mediumDate' }}
+        @if (r.isVerifiedPurchase) {
+          <span class="verified"><mat-icon>verified</mat-icon> Verified purchase</span>
+        }
+      </footer>
+    </article>
+  } @empty {
+    <app-empty-state icon="rate_review" message="No reviews yet" hint="Customers who buy this product can review it." />
+  }
+  @if (hasMore()) {
+    <button mat-stroked-button class="more" [disabled]="loading()" (click)="more()">
+      {{ loading() ? 'Loading…' : 'Show more reviews' }}
+    </button>
+  }
+}

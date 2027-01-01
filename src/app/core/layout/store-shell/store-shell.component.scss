@@ -1,0 +1,112 @@
+@use 'variables' as v;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.toolbar {
+  gap: 8px;
+  background: transparent;
+  max-width: v.$content-max-width;
+  margin-inline: auto;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-right: 4px;
+}
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  min-width: 0;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--mat-sys-on-surface);
+}
+.search:focus-within {
+  outline: 2px solid var(--mat-sys-primary);
+}
+.loading {
+  position: absolute;
+  bottom: 0;
+}
+.cat-bar {
+  @include v.container;
+  display: flex;
+  gap: 24px;
+  height: 40px;
+  align-items: center;
+  overflow-x: auto;
+}
+.cat-bar a {
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.cat-bar a:hover {
+  color: var(--mat-sys-primary);
+}
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+}
+.menu-user small {
+  color: var(--mat-sys-on-surface-variant);
+}
+.main {
+  flex: 1;
+  width: 100%;
+  @include v.container;
+  padding-block: 24px;
+}
+.footer {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.85rem;
+}
+.footer-inner {
+  @include v.container;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 20px;
+}
+.footer nav {
+  display: flex;
+  gap: 16px;
+}
+@media (max-width: v.$bp-handset) {
+  .logo span {
+    display: none;
+  }
+}

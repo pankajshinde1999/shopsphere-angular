@@ -1,0 +1,19 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content>
+  <p>{{ data.message }}</p>
+  @if (data.reason; as r) {
+    <mat-form-field class="full-width">
+      <mat-label>{{ r.label }}</mat-label>
+      <textarea matInput rows="3" [formControl]="reasonCtrl" cdkFocusInitial></textarea>
+      @if (reasonCtrl.hasError('required') || reasonCtrl.hasError('minlength')) {
+        <mat-error>Please enter a reason (at least 3 characters)</mat-error>
+      }
+    </mat-form-field>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button [mat-dialog-close]="false">{{ data.cancelText ?? 'Cancel' }}</button>
+  <button mat-flat-button [class.destructive]="data.destructive" (click)="confirm()">
+    {{ data.confirmText ?? 'Confirm' }}
+  </button>
+</mat-dialog-actions>

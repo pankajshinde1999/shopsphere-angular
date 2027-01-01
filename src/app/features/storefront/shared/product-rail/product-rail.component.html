@@ -1,0 +1,17 @@
+<div class="head">
+  <h2>{{ heading() }}</h2>
+  @if (seeAllLink()) {
+    <a mat-button [routerLink]="seeAllLink()" [queryParams]="seeAllParams()">See all</a>
+  }
+</div>
+<div class="rail" role="list">
+  @if (loading() && !items().length) {
+    @for (s of skeletons; track s) {
+      <div class="item skeleton ph" aria-hidden="true"></div>
+    }
+  } @else {
+    @for (p of items(); track p.id) {
+      <app-product-card class="item" role="listitem" [product]="p" />
+    }
+  }
+</div>

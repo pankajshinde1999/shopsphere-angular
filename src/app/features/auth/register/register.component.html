@@ -1,0 +1,63 @@
+<section class="card">
+  <a class="logo" routerLink="/"><mat-icon aria-hidden="true">public</mat-icon>ShopSphere</a>
+  <h1>Create your account</h1>
+  <p class="sub">Shop from hundreds of independent sellers.</p>
+
+  @if (error(); as msg) {
+    <div class="error-banner" role="alert"><mat-icon>error</mat-icon>{{ msg }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field>
+      <mat-label>Full name</mat-label>
+      <input matInput formControlName="fullName" autocomplete="name" />
+      @if (form.controls.fullName.hasError('required')) { <mat-error>Name is required</mat-error> }
+      @if (form.controls.fullName.hasError('minlength')) { <mat-error>At least 2 characters</mat-error> }
+      @if (form.controls.fullName.hasError('server')) { <mat-error>{{ form.controls.fullName.getError('server') }}</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input matInput formControlName="email" type="email" autocomplete="email" />
+      @if (form.controls.email.hasError('required')) { <mat-error>Email is required</mat-error> }
+      @if (form.controls.email.hasError('email')) { <mat-error>Enter a valid email</mat-error> }
+      @if (form.controls.email.hasError('server')) { <mat-error>{{ form.controls.email.getError('server') }}</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Mobile (optional)</mat-label>
+      <span matTextPrefix>+91&nbsp;</span>
+      <input matInput formControlName="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" />
+      @if (form.controls.phone.hasError('indianMobile')) { <mat-error>Enter a valid 10-digit mobile number</mat-error> }
+      @if (form.controls.phone.hasError('server')) { <mat-error>{{ form.controls.phone.getError('server') }}</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Password</mat-label>
+      <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'" autocomplete="new-password" />
+      <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())"
+              [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'">
+        <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+      <mat-hint>8+ chars with upper, lower, number &amp; symbol</mat-hint>
+      @if (form.controls.password.hasError('required')) { <mat-error>Password is required</mat-error> }
+      @if (form.controls.password.hasError('passwordStrength')) { <mat-error>{{ passwordHint() }}</mat-error> }
+      @if (form.controls.password.hasError('server')) { <mat-error>{{ form.controls.password.getError('server') }}</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Confirm password</mat-label>
+      <input matInput formControlName="confirmPassword" [type]="hidePassword() ? 'password' : 'text'" autocomplete="new-password" />
+      @if (form.controls.confirmPassword.hasError('required')) { <mat-error>Please confirm your password</mat-error> }
+    </mat-form-field>
+    @if (form.hasError('mismatch') && form.controls.confirmPassword.touched) {
+      <p class="mismatch" role="alert">Passwords do not match</p>
+    }
+
+    <button mat-flat-button class="submit" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Creating account…' : 'Create account' }}
+    </button>
+  </form>
+
+  <p class="switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+</section>

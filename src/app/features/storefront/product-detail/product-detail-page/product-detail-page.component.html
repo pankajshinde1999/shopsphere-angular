@@ -1,0 +1,112 @@
+@switch (store.status()) {
+  @case ('not-found') {
+    <app-empty-state icon="search_off" message="Product not found" hint="It may have been removed or is no longer available.">
+      <a mat-flat-button routerLink="/">Continue shopping</a>
+    </app-empty-state>
+  }
+  @case ('error') {
+    <app-empty-state icon="cloud_off" message="We couldn't load this product">
+      <button mat-flat-button (click)="store.retry()">Retry</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (product(); as p) {
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a>
+        @if (p.category) {
+          <span aria-hidden="true">›</span><a [routerLink]="['/c', p.category.slug]">{{ p.category.name }}</a>
+        }
+      </nav>
+
+      <div class="top">
+        <app-gallery [images]="p.images" [alt]="p.title" />
+
+        <section class="info" aria-labelledby="title">
+          @if (p.brand) { <span class="brand">{{ p.brand }}</span> }
+          <h1 id="title">{{ p.title }}</h1>
+          @if (p.rating.count > 0) {
+            <app-rating-stars [value]="p.rating.avg" [count]="p.rating.count" />
+          }
+
+          @if (variant(); as v) {
+            <app-price class="price" size="large" [paise]="v.price" [mrp]="v.mrp" />
+            <p class="tax">Inclusive of all taxes</p>
+
+            <app-variant-picker [variants]="p.variants" [(selectedSku)]="selectedSku" />
+
+            <p class="stock" [class]="stockMessage().tone">{{ stockMessage().text }}</p>
+            <p class="sku">SKU: {{ v.sku }}</p>
+
+            <div class="buy">
+              <app-qty-stepper [formControl]="qtyCtrl" [max]="maxQty()" />
+              <button mat-flat-button [disabled]="v.stock === 0" (click)="addToCart()">
+                <mat-icon>add_shopping_cart</mat-icon> Add to cart
+              </button>
+              <button mat-stroked-button [disabled]="v.stock === 0" (click)="buyNow()">Buy now</button>
+            </div>
+          }
+
+          @if (p.vendor) {
+            <p class="seller">
+              Sold by <a [routerLink]="['/store', p.vendor.slug]">{{ p.vendor.storeName }}</a>
+              @if (p.vendor.rating.count) { · {{ p.vendor.rating.avg }}★ }
+            </p>
+          }
+          <ul class="perks">
+            <li><mat-icon>local_shipping</mat-icon> Free shipping over ₹499</li>
+            <li><mat-icon>undo</mat-icon> Cancel any time before shipping</li>
+          </ul>
+        </section>
+      </div>
+
+      <mat-tab-group class="tabs" animationDuration="0ms" mat-stretch-tabs="false">
+        <mat-tab label="Description">
+          <div class="tab-body">
+            <p class="description">{{ p.description || 'No description provided.' }}</p>
+            @if (p.tags.length) {
+              <p class="tags">@for (t of p.tags; track t) { <span>#{{ t }}</span> }</p>
+            }
+          </div>
+        </mat-tab>
+        <mat-tab [label]="'Reviews (' + p.rating.count + ')'">
+          <div class="tab-body">
+            @defer (on viewport) {
+              <app-reviews-section [slug]="p.slug" />
+            } @placeholder {
+              <div class="defer-ph"></div>
+            } @loading (minimum 200ms) {
+              <mat-progress-bar mode="indeterminate" />
+            }
+          </div>
+        </mat-tab>
+        @if (p.vendor) {
+          <mat-tab label="Store info">
+            <div class="tab-body">
+              <h3>{{ p.vendor.storeName }}</h3>
+              @if (p.vendor.rating.count) {
+                <app-rating-stars [value]="p.vendor.rating.avg" [count]="p.vendor.rating.count" />
+              }
+              <p><a mat-stroked-button [routerLink]="['/store', p.vendor.slug]">Visit store</a></p>
+            </div>
+          </mat-tab>
+        }
+      </mat-tab-group>
+
+      @defer (on viewport) {
+        <app-related-products class="related" [slug]="p.slug" />
+      } @placeholder {
+        <div class="defer-ph"></div>
+      }
+    }
+  }
+  @default {
+    <div class="top" aria-busy="true">
+      <div class="skeleton sk-img"></div>
+      <div class="sk-info">
+        <div class="skeleton sk-line w60"></div>
+        <div class="skeleton sk-line w90"></div>
+        <div class="skeleton sk-line w40"></div>
+      </div>
+    </div>
+  }
+}

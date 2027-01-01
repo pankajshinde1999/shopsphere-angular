@@ -1,0 +1,29 @@
+@if (status() === 'not-found') {
+  <app-empty-state icon="storefront" message="Store not found" hint="This store doesn't exist or is not active.">
+    <a mat-flat-button routerLink="/">Back to home</a>
+  </app-empty-state>
+} @else if (status() === 'error') {
+  <app-empty-state icon="cloud_off" message="We couldn't load this store">
+    <button mat-flat-button (click)="load()">Retry</button>
+  </app-empty-state>
+} @else {
+  @if (data(); as d) {
+    <header class="store">
+      <div class="avatar" aria-hidden="true">{{ d.store.storeName.charAt(0) }}</div>
+      <div>
+        <h1>{{ d.store.storeName }}</h1>
+        @if (d.store.rating.count) {
+          <app-rating-stars [value]="d.store.rating.avg" [count]="d.store.rating.count" />
+        }
+        @if (d.store.description) { <p class="desc">{{ d.store.description }}</p> }
+        <p class="since"><mat-icon>verified</mat-icon> Verified seller since {{ d.store.since | date: 'MMM y' }}</p>
+      </div>
+    </header>
+  }
+  <h2>Products</h2>
+  @if (!loading() && !data()?.products?.length) {
+    <app-empty-state icon="inventory_2" message="No products listed yet" />
+  } @else {
+    <app-product-grid [items]="data()?.products ?? []" [loading]="loading()" />
+  }
+}

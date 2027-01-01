@@ -1,0 +1,130 @@
+.back {
+  margin-bottom: 8px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.head h2 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+.spacer {
+  flex: 1;
+}
+.danger {
+  color: var(--mat-sys-error);
+}
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.85rem;
+}
+.small {
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+}
+.notice.warn {
+  background: #fff3e0;
+  color: #8a4b00;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 959.98px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.block h3 {
+  margin: 16px 0 8px;
+  font: var(--mat-sys-title-small);
+}
+.card {
+  padding: 4px 16px 12px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+.card p {
+  margin: 4px 0;
+  line-height: 1.5;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.item img {
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--mat-sys-surface-container);
+}
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.info small {
+  color: var(--mat-sys-on-surface-variant);
+}
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 8px;
+  border-left: 2px solid var(--mat-sys-outline-variant);
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 6px 0 12px 12px;
+}
+.dot {
+  position: absolute;
+  left: -15px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary);
+}
+.timeline .muted {
+  margin-left: 8px;
+}
+.note {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.review-btn {
+  align-self: flex-start;
+  margin-left: -12px;
+}

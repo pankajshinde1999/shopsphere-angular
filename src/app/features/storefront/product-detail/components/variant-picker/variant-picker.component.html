@@ -1,0 +1,12 @@
+@for (opt of options(); track opt.key) {
+  <div class="option">
+    <span class="label">{{ opt.key | titlecase }}: <strong>{{ selectedAttrs()[opt.key] }}</strong></span>
+    <mat-chip-listbox [attr.aria-label]="opt.key" [hideSingleSelectionIndicator]="true">
+      @for (val of opt.values; track val) {
+        <mat-chip-option [selected]="selectedAttrs()[opt.key] === val"
+                         [class.unavailable]="!isAvailable(opt.key, val)"
+                         (click)="choose(opt.key, val)">{{ val }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+  </div>
+}

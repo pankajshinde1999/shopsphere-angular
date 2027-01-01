@@ -1,0 +1,58 @@
+// Shared by login + register (imported from each component's scss)
+:host {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: linear-gradient(135deg, var(--mat-sys-primary-container), var(--mat-sys-tertiary-container));
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 28px;
+  border-radius: 20px;
+  background: var(--mat-sys-surface);
+  box-shadow: var(--mat-sys-level3);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+h1 {
+  margin: 16px 0 4px;
+  font: var(--mat-sys-headline-small);
+}
+.sub {
+  margin: 0 0 24px;
+  color: var(--mat-sys-on-surface-variant);
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.error-banner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+.submit {
+  height: 48px;
+  margin-top: 8px;
+}
+.switch {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

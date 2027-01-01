@@ -1,0 +1,52 @@
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a routerLink="/">Home</a>
+  @for (c of crumbs(); track c.id) {
+    <span aria-hidden="true">›</span><a [routerLink]="['/c', c.slug]">{{ c.name }}</a>
+  }
+</nav>
+
+<h1>{{ heading() }}</h1>
+
+@if (category()?.children?.length) {
+  <div class="subcats">
+    @for (child of category()!.children; track child.id) {
+      <a mat-stroked-button [routerLink]="['/c', child.slug]">{{ child.name }}</a>
+    }
+  </div>
+}
+
+<div class="layout">
+  @if (!layout.isCompact()) {
+    <aside class="filters">
+      <app-filter-panel [facets]="store.facets()" [query]="query()" (changed)="onFilterChange($event)" />
+    </aside>
+  }
+
+  <section class="results" aria-label="Products">
+    <app-sort-bar [sort]="query().sort ?? '-createdAt'" [total]="store.total()" [hasQuery]="!!query().q"
+                  [loading]="store.loading()" [showFilterButton]="layout.isCompact()" [filterCount]="filterCount()"
+                  (sortChange)="onSort($event)" (openFilters)="openFilterSheet()" />
+
+    @if (store.error()) {
+      <app-empty-state icon="cloud_off" message="We couldn't load products" hint="Please try again in a moment.">
+        <button mat-flat-button (click)="store.retry()">Retry</button>
+      </app-empty-state>
+    } @else if (store.isEmpty()) {
+      <app-empty-state icon="search_off" message="No products match your filters"
+                       hint="Try removing a filter or searching for something else.">
+        @if (filterCount()) {
+          <button mat-stroked-button (click)="clearFilters()">Clear filters</button>
+        }
+      </app-empty-state>
+    } @else {
+      <app-product-grid [items]="store.items()" [loading]="store.loading()" [skeletonCount]="query().limit" />
+
+      @if (store.meta(); as meta) {
+        @if (meta.total > meta.limit) {
+          <mat-paginator [length]="meta.total" [pageSize]="meta.limit" [pageIndex]="meta.page - 1"
+                         [pageSizeOptions]="[12, 24, 48]" (page)="onPage($event)" aria-label="Select page" />
+        }
+      }
+    }
+  </section>
+</div>

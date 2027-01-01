@@ -1,0 +1,94 @@
+<h1>Your cart</h1>
+
+@if (conflict()) {
+  <div class="alert" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ conflict() }} — please review the highlighted items.</span>
+    <button mat-icon-button aria-label="Dismiss" (click)="conflict.set(null)"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+@if (!cart.loaded()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (cart.isEmpty()) {
+  <app-empty-state icon="shopping_cart" message="Your cart is empty" hint="Browse the store and add something you like.">
+    <a mat-flat-button routerLink="/">Start shopping</a>
+  </app-empty-state>
+} @else {
+  <div class="layout">
+    <section class="lines" aria-label="Cart items">
+      @for (l of cart.lines(); track l.sku) {
+        <article class="line" [class.problem]="highlighted().has(l.sku) || l.available === 0">
+          <a class="thumb" [routerLink]="l.slug ? ['/p', l.slug] : null">
+            <img [ngSrc]="l.image || placeholder" width="96" height="96" [alt]="l.title" appImgFallback />
+          </a>
+          <div class="info">
+            <a class="title" [routerLink]="l.slug ? ['/p', l.slug] : null">{{ l.title }}</a>
+            @if (l.variantName) { <span class="variant">{{ l.variantName }}</span> }
+            <span class="sku">SKU {{ l.sku }}</span>
+            @if (l.warning) {
+              <span class="warning" role="status"><mat-icon>warning</mat-icon>{{ l.warning }}</span>
+            }
+            <div class="controls">
+              @if (l.available > 0) {
+                <div class="stepper" role="group" [attr.aria-label]="'Quantity for ' + l.title">
+                  <button mat-icon-button type="button" aria-label="Decrease quantity"
+                          [disabled]="cart.busy() || l.qty <= 1" (click)="setQty(l.sku, l.qty - 1)"><mat-icon>remove</mat-icon></button>
+                  <span class="qty" aria-live="polite">{{ l.qty }}</span>
+                  <button mat-icon-button type="button" aria-label="Increase quantity"
+                          [disabled]="cart.busy() || l.qty >= lineMax(l.available)" (click)="setQty(l.sku, l.qty + 1)"><mat-icon>add</mat-icon></button>
+                </div>
+                @if (l.qty > l.available) {
+                  <button mat-button type="button" (click)="setQty(l.sku, l.available)">Set to {{ l.available }}</button>
+                }
+              }
+              <button mat-button type="button" class="remove" [disabled]="cart.busy()" (click)="cart.remove(l.sku)">
+                <mat-icon>delete</mat-icon> Remove
+              </button>
+            </div>
+          </div>
+          <div class="amount">
+            <strong>{{ l.lineTotal | inr }}</strong>
+            <small>{{ l.price | inr }} each</small>
+          </div>
+        </article>
+      }
+    </section>
+
+    <aside class="side">
+      @if (cart.serverMode()) {
+        <section class="coupon" aria-labelledby="coupon-h">
+          <h2 id="coupon-h">Coupon</h2>
+          @if (cart.coupon(); as c) {
+            <div class="applied">
+              <mat-icon>sell</mat-icon>
+              <span><strong>{{ c.code }}</strong> applied — you save {{ c.discount | inr }}</span>
+              <button mat-button type="button" (click)="cart.removeCoupon()">Remove</button>
+            </div>
+          } @else {
+            <form class="coupon-form" (ngSubmit)="applyCoupon()">
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>Coupon code</mat-label>
+                <input matInput [formControl]="couponCtrl" maxlength="15" class="upper" autocomplete="off" />
+              </mat-form-field>
+              <button mat-stroked-button type="submit" [disabled]="cart.busy()">Apply</button>
+            </form>
+            @if (couponError()) { <p class="coupon-error" role="alert">{{ couponError() }}</p> }
+            <p class="hint">Try WELCOME10 or FLAT200</p>
+          }
+        </section>
+      } @else {
+        <p class="hint"><a routerLink="/login" [queryParams]="{ returnUrl: '/cart' }">Sign in</a> to use coupons and check out.</p>
+      }
+
+      <app-order-summary-card [pricing]="cart.pricing()" [itemCount]="cart.count()">
+        <button mat-flat-button class="full-width" [disabled]="cart.busy() || cart.hasProblems()" (click)="checkout()">
+          Proceed to checkout
+        </button>
+        @if (cart.hasProblems()) {
+          <p class="hint">Remove or adjust the flagged items to continue.</p>
+        }
+      </app-order-summary-card>
+    </aside>
+  </div>
+}

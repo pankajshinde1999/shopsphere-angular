@@ -1,0 +1,13 @@
+<div class="main">
+  <img [ngSrc]="current()" [alt]="alt()" fill priority sizes="(max-width: 960px) 100vw, 50vw" appImgFallback />
+</div>
+@if (list().length > 1) {
+  <div class="thumbs" role="tablist" aria-label="Product images">
+    @for (img of list(); track img; let i = $index) {
+      <button type="button" class="thumb" role="tab" [class.active]="i === index()" [attr.aria-selected]="i === index()"
+              [attr.aria-label]="'Image ' + (i + 1)" (click)="index.set(i)">
+        <img [ngSrc]="img" width="72" height="72" alt="" appImgFallback />
+      </button>
+    }
+  </div>
+}

@@ -1,0 +1,43 @@
+<div class="viz-root">
+  <div class="plot">
+    <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" [attr.aria-label]="summary()"
+         tabindex="0" (pointermove)="onMove($event)" (pointerleave)="active.set(null)" (keydown)="onKey($event)"
+         (blur)="active.set(null)">
+      @for (t of yTicks(); track $index) {
+        <line class="grid" [attr.x1]="pad.left" [attr.x2]="W - pad.right" [attr.y1]="t.y" [attr.y2]="t.y" />
+        <text class="axis" [attr.x]="pad.left - 8" [attr.y]="t.y" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>
+      }
+      @for (t of xTicks(); track t.x) {
+        <text class="axis" [attr.x]="t.x" [attr.y]="H - 6" text-anchor="middle">{{ t.label }}</text>
+      }
+      <path class="area" [attr.d]="areaPath()" />
+      <path class="line" [attr.d]="linePath()" />
+      @if (tip(); as t) {
+        <line class="crosshair" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="pad.top" [attr.y2]="H - pad.bottom" />
+        <circle class="marker" [attr.cx]="t.x" [attr.cy]="t.y" r="5" />
+      }
+    </svg>
+    @if (tip(); as t) {
+      <div class="tooltip" [class.flip]="t.flip" [style.left.%]="t.left" role="status">
+        <span class="t-date">{{ t.date }}</span>
+        <strong>{{ t.value }}</strong>
+      </div>
+    }
+  </div>
+  <button mat-button type="button" class="toggle" (click)="showTable.set(!showTable())" [attr.aria-expanded]="showTable()">
+    {{ showTable() ? 'Hide table' : 'Show as table' }}
+  </button>
+  @if (showTable()) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">{{ label() }}</th></tr></thead>
+        <tbody>
+          @for (p of points(); track p.date) {
+            <tr><td>{{ day(p.date) }}</td><td>{{ fmt(p.value) }}</td></tr>
+          }
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{{ fmt(total()) }}</td></tr></tfoot>
+      </table>
+    </div>
+  }
+</div>

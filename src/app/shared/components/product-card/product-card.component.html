@@ -1,0 +1,22 @@
+@let p = product();
+<a class="card" [routerLink]="['/p', p.slug]" (mouseenter)="hovered.emit(p.slug)">
+  <div class="media" [class.oos]="!p.inStock">
+    <img [ngSrc]="image()" [alt]="p.title" fill sizes="(max-width: 600px) 50vw, 25vw"
+         [priority]="priority()" appImgFallback />
+    @if (!p.inStock) {
+      <span class="oos-label">Out of stock</span>
+    } @else if (p.discountPct > 0) {
+      <span class="badge">{{ p.discountPct }}% off</span>
+    }
+  </div>
+  <div class="body">
+    @if (p.brand) {
+      <span class="brand">{{ p.brand }}</span>
+    }
+    <h3 class="title" [title]="p.title">{{ p.title }}</h3>
+    @if (p.rating.count > 0) {
+      <app-rating-stars [value]="p.rating.avg" [count]="p.rating.count" [showValue]="false" />
+    }
+    <app-price [paise]="p.minPrice" [mrp]="p.mrp" />
+  </div>
+</a>

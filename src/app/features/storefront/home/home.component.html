@@ -1,0 +1,58 @@
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Multi-vendor marketplace</p>
+    <h1>Everything you love, from sellers you trust.</h1>
+    <p class="lead">Phones, audio, fashion and more from independent stores — free shipping on orders above ₹499.</p>
+    <div class="cta">
+      <a mat-flat-button routerLink="/c/electronics">Shop electronics</a>
+      @if (!auth.isVendor()) {
+        <a mat-stroked-button routerLink="/account/become-vendor">Sell on ShopSphere</a>
+      }
+    </div>
+  </div>
+  <mat-icon class="hero-art" aria-hidden="true">shopping_bag</mat-icon>
+</section>
+
+<section class="block" aria-labelledby="cat-heading">
+  <h2 id="cat-heading">Shop by category</h2>
+
+  @if (categories.loading() && !tiles().length) {
+    <div class="cat-grid">
+      @for (s of skeletons; track s) {
+        <div class="cat-tile skeleton" aria-hidden="true"></div>
+      }
+    </div>
+  } @else if (categories.error()) {
+    <app-empty-state icon="cloud_off" message="Couldn't load categories" hint="Check that the API is running.">
+      <button mat-stroked-button (click)="categories.load(true)">Retry</button>
+    </app-empty-state>
+  } @else {
+    <div class="cat-grid">
+      @for (c of tiles(); track c.id) {
+        <a class="cat-tile" [class.top]="c.isTop" [routerLink]="['/c', c.slug]">
+          <mat-icon aria-hidden="true">{{ c.icon }}</mat-icon>
+          <span class="name">{{ c.name }}</span>
+          <span class="count">{{ c.productCount }} {{ c.productCount === 1 ? 'product' : 'products' }}</span>
+        </a>
+      } @empty {
+        <app-empty-state icon="category" message="No categories yet" />
+      }
+    </div>
+  }
+</section>
+
+@if (topRated().loading || topRated().items.length) {
+  <app-product-rail class="block" heading="Top rated" [items]="topRated().items" [loading]="topRated().loading"
+                    seeAllLink="/search" [seeAllParams]="{ sort: '-rating' }" />
+}
+@if (newArrivals().loading || newArrivals().items.length) {
+  <app-product-rail class="block" heading="New arrivals" [items]="newArrivals().items" [loading]="newArrivals().loading"
+                    seeAllLink="/search" />
+}
+
+<section class="perks" aria-label="Why ShopSphere">
+  <div><mat-icon>local_shipping</mat-icon><span>Free shipping over ₹499</span></div>
+  <div><mat-icon>verified_user</mat-icon><span>Secure mock payments</span></div>
+  <div><mat-icon>storefront</mat-icon><span>Verified sellers</span></div>
+  <div><mat-icon>undo</mat-icon><span>Cancel before shipping</span></div>
+</section>

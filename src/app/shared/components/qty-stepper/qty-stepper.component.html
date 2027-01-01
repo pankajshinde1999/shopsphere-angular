@@ -1,0 +1,11 @@
+<div class="stepper" role="group" [attr.aria-label]="label()">
+  <button mat-icon-button type="button" aria-label="Decrease quantity"
+          [disabled]="disabled() || value() <= min()" (click)="step(-1)">
+    <mat-icon>remove</mat-icon>
+  </button>
+  <output class="value" aria-live="polite">{{ value() }}</output>
+  <button mat-icon-button type="button" aria-label="Increase quantity"
+          [disabled]="disabled() || value() >= max()" (click)="step(1)">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

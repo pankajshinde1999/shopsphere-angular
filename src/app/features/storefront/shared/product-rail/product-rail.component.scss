@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+h2 {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-large);
+}
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(180px, 220px);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+}
+.item {
+  scroll-snap-align: start;
+}
+.ph {
+  aspect-ratio: 0.72;
+}

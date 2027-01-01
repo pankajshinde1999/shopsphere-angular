@@ -1,0 +1,14 @@
+// Layout tokens shared by component styles (colours come from Material system tokens).
+$content-max-width: 1280px;
+$header-height: 64px;
+$radius: 12px;
+$gap: 16px;
+
+$bp-handset: 599.98px;
+$bp-tablet: 959.98px;
+
+@mixin container {
+  max-width: $content-max-width;
+  margin-inline: auto;
+  padding-inline: $gap;
+}

@@ -1,0 +1,85 @@
+<app-page-header title="Products" subtitle="Manage listings, stock and visibility">
+  <a mat-flat-button routerLink="new"><mat-icon>add</mat-icon> New product</a>
+</app-page-header>
+
+<div class="toolbar">
+  <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false" aria-label="Filter by status">
+    @for (t of tabs; track t.label; let i = $index) {
+      <a mat-tab-link [active]="tabIndex() === i" (click)="onTab(i)" (keydown.enter)="onTab(i)" tabindex="0">{{ t.label }}</a>
+    }
+  </nav>
+  <mat-form-field subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Search title</mat-label>
+    <input matInput [formControl]="search" maxlength="100" />
+  </mat-form-field>
+</div>
+
+<mat-tab-nav-panel #panel>
+  @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+  @if (error()) {
+    <app-empty-state icon="cloud_off" message="We couldn't load your products">
+      <button mat-flat-button (click)="load()">Retry</button>
+    </app-empty-state>
+  } @else if (!loading() && !items().length) {
+    <app-empty-state icon="inventory_2" message="No products here yet" hint="Create a product, add images and publish it.">
+      <a mat-flat-button routerLink="new">New product</a>
+    </app-empty-state>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">Price from</th>
+            <th scope="col">Stock by variant</th>
+            <th scope="col">Live</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.id) {
+            <tr [class.busy]="isBusy(p.id)">
+              <td>
+                <a class="product" [routerLink]="[p.id]">
+                  <img [ngSrc]="p.image || placeholder" width="48" height="48" alt="" appImgFallback />
+                  <span>{{ p.title }}</span>
+                </a>
+              </td>
+              <td><app-status-chip [status]="p.status" /></td>
+              <td class="num">{{ p.minPrice | inr }}</td>
+              <td>
+                <ul class="variants">
+                  @for (v of p.variants; track v.sku) {
+                    <li>
+                      <span class="sku" [matTooltip]="v.name || v.sku">{{ v.sku }}</span>
+                      <button mat-icon-button class="sm" [disabled]="isBusy(p.id) || v.stock === 0"
+                              [attr.aria-label]="'Decrease stock of ' + v.sku" (click)="adjust(p, v.sku, -1)"><mat-icon>remove</mat-icon></button>
+                      <span class="stock" [class.low]="v.stock <= 5" [class.out]="v.stock === 0">{{ v.stock }}</span>
+                      <button mat-icon-button class="sm" [disabled]="isBusy(p.id)"
+                              [attr.aria-label]="'Increase stock of ' + v.sku" (click)="adjust(p, v.sku, 1)"><mat-icon>add</mat-icon></button>
+                      <button mat-button class="plus10" [disabled]="isBusy(p.id)" (click)="adjust(p, v.sku, 10)"
+                              [attr.aria-label]="'Add 10 to ' + v.sku">+10</button>
+                    </li>
+                  }
+                </ul>
+              </td>
+              <td>
+                <mat-slide-toggle [checked]="p.status === 'ACTIVE'" [disabled]="isBusy(p.id)" (change)="togglePublish(p, $event)"
+                                  [attr.aria-label]="'Publish ' + p.title" />
+              </td>
+              <td><a mat-icon-button [routerLink]="[p.id]" [attr.aria-label]="'Edit ' + p.title"><mat-icon>edit</mat-icon></a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (meta(); as m) {
+      @if (m.total > m.limit) {
+        <mat-paginator [length]="m.total" [pageSize]="m.limit" [pageIndex]="m.page - 1" [pageSizeOptions]="[20, 50, 100]"
+                       (page)="onPage($event)" aria-label="Select page of products" />
+      }
+    }
+  }
+</mat-tab-nav-panel>

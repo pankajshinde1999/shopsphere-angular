@@ -1,0 +1,83 @@
+:host {
+  display: block;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.avg {
+  font-size: 2.5rem;
+  font-weight: 600;
+}
+.based {
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+.histogram {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+}
+.histogram li {
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container-high);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: #f9a825;
+}
+.review {
+  padding: 14px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+.review header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.review p {
+  margin: 6px 0;
+}
+.review footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #2e7d32;
+}
+.verified mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+.more {
+  margin-top: 12px;
+}
